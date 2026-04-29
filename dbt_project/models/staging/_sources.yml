@@ -1,0 +1,70 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw CSV data loaded from data/raw/ into DuckDB"
+    tables:
+      - name: orders
+        description: "Header-level order records from all channels"
+        columns:
+          - name: order_id
+            tests: [unique, not_null]
+          - name: restaurant_id
+            tests: [not_null]
+          - name: order_date
+            tests: [not_null]
+          - name: total_vnd
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+
+      - name: order_items
+        description: "Line-item detail for every order"
+        columns:
+          - name: order_id
+            tests: [not_null]
+          - name: item_id
+            tests: [not_null]
+          - name: quantity
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: "> 0"
+
+      - name: restaurants
+        columns:
+          - name: restaurant_id
+            tests: [unique, not_null]
+
+      - name: menu_items
+        columns:
+          - name: item_id
+            tests: [unique, not_null]
+          - name: price_vnd
+            tests:
+              - dbt_utils.expression_is_true:
+                  expression: "> 0"
+          - name: cost_vnd
+            tests:
+              - dbt_utils.expression_is_true:
+                  expression: "> 0"
+              - dbt_utils.expression_is_true:
+                  expression: "< price_vnd"
+
+      - name: customers
+        columns:
+          - name: customer_id
+            tests: [unique, not_null]
+
+      - name: inventory_daily
+        columns:
+          - name: date
+            tests: [not_null]
+          - name: restaurant_id
+            tests: [not_null]
+
+      - name: dim_date
+        columns:
+          - name: date
+            tests: [unique, not_null]
